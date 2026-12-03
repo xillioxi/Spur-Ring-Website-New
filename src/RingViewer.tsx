@@ -49,7 +49,7 @@ export default function RingViewer({ color, finish, poster, orbit, cameraRevisio
 
   return createElement("model-viewer", {
     ref,
-    src: "/models/spur-ring.glb",
+    src: "/models/spur-ring.glb?v=lcd",
     poster,
     alt: `Interactive SPUR ring in ${finish}`,
     "camera-controls": true,

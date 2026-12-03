@@ -6,7 +6,7 @@ const finishes = [
   { name: "Silver", code: "AG / 02", image: "/photos/stainless_steel.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
 ];
 const steps = ["Finish", "Package", "Review"];
-const initialOrbit = "-35deg 72deg 125%";
+const initialOrbit = "0deg 90deg 125%";
 
 export default function CheckoutPage() {
   const [returned] = useState(() => new URLSearchParams(location.search));
@@ -89,7 +89,7 @@ export default function CheckoutPage() {
             {view === "3d" && <>
               <button type="button" onClick={resetView} aria-label="Reset product view" title="Reset view">↺</button>
               <button type="button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)} aria-label={rotating ? "Pause ring rotation" : "Rotate ring automatically"}>{rotating ? "Ⅱ" : "▷"}</button>
-              <button type="button" onClick={() => { setRotating(false); setOrbit("0deg 90deg 110%"); setCameraRevision((value) => value + 1); }} aria-label="View ring from the front">Front</button>
+              <button type="button" onClick={() => { setRotating(false); setOrbit("-51deg 122deg 120%"); setCameraRevision((value) => value + 1); }} aria-label="View ring from the front">Front</button>
             </>}
             <button type="button" className="config-detail-toggle" aria-expanded={showSpecs} aria-controls="ring-specifications" onClick={() => setShowSpecs((value) => !value)}>Product details <span aria-hidden="true">{showSpecs ? "−" : "+"}</span></button>
           </div>
