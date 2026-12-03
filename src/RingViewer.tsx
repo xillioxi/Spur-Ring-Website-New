@@ -1,7 +1,7 @@
 import "@google/model-viewer";
 import { createElement, useEffect, useRef, useState } from "react";
 
-type Material = { name: string; pbrMetallicRoughness: { setBaseColorFactor: (color: number[]) => void } };
+type Material = { name: string; pbrMetallicRoughness: { setBaseColorFactor: (color: number[]) => void; setRoughnessFactor: (roughness: number) => void } };
 type Viewer = HTMLElement & { model?: { materials: Material[] }; jumpCameraToGoal?: () => void };
 
 export type RingViewerProps = {
@@ -27,8 +27,13 @@ export default function RingViewer({ color, finish, poster, orbit, cameraRevisio
     const viewer = ref.current;
     if (!viewer) return;
     const applyFinish = () => {
-      const body = viewer.model?.materials.find((material) => material.name === "SPUR Polished Titanium");
-      body?.pbrMetallicRoughness.setBaseColorFactor([...color]);
+      const materials = viewer.model?.materials;
+      const band = materials?.find((material) => material.name === "SPUR Polished Titanium")?.pbrMetallicRoughness;
+      const button = materials?.find((material) => material.name === "SPUR Button Satin Silver")?.pbrMetallicRoughness;
+      const roseGold = finish === "Rose Gold";
+      band?.setBaseColorFactor([...color]);
+      band?.setRoughnessFactor(roseGold ? 0.30 : 0.19);
+      button?.setBaseColorFactor(roseGold ? [...color] : [0.74, 0.77, 0.80, 1]);
     };
     const handleError = () => setFailed(true);
     viewer.addEventListener("load", applyFinish);
@@ -38,7 +43,7 @@ export default function RingViewer({ color, finish, poster, orbit, cameraRevisio
       viewer.removeEventListener("load", applyFinish);
       viewer.removeEventListener("error", handleError);
     };
-  }, [color]);
+  }, [color, finish]);
 
   if (failed) return <div className="config-model-fallback"><img src={poster} alt={`${finish} SPUR ring`} /><p>The 3D preview is unavailable. You can still configure your order.</p></div>;
 

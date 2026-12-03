@@ -198,3 +198,8 @@ p, h1, h2, h3 { margin: 0; }
 }
 .config-finishes .config-swatch { width: 28px; height: 28px; }
 .finish-label { font-size: 12px; }
+
+.configurator[data-finish="Rose Gold"] :is(.config-finish-photo, .config-model-fallback img, .config-finish-detail img, .config-review-product img),
+.configurator[data-finish="Rose Gold"] model-viewer::part(default-poster) {
+  filter: grayscale(1) sepia(.42) saturate(.88) brightness(1.12);
+}

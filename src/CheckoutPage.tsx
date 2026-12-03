@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
 
 const RingViewer = lazy(() => import("./RingViewer"));
 const finishes = [
-  { name: "Rose Gold", code: "RG / 01", image: "/photos/ring-sequences/rose-gold-thumb.webp", swatch: "#d9a58c", color: [0.89, 0.52, 0.38, 1] },
+  { name: "Rose Gold", code: "RG / 01", image: "/photos/ring-sequences/rose-gold-thumb.webp", swatch: "#ddcdb7", color: [0.94, 0.82, 0.66, 1] },
   { name: "Silver", code: "AG / 02", image: "/photos/stainless_steel.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
 ];
 const steps = ["Finish", "Package", "Review"];
@@ -60,7 +60,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="configurator">
+    <main className="configurator" data-finish={finish.name}>
       <header className="config-header">
         <a className="config-back" href="/"><span aria-hidden="true">←</span> Back to SPUR</a>
         <a className="config-brand" href="/" aria-label="SPUR home">SPUR</a>
