@@ -74,8 +74,8 @@ export default function CheckoutPage() {
             {view === "photo" ? (
               <img key={finish.name} className="config-finish-photo" src={finish.image} alt={`${finish.name} SPUR ring finish photograph`} />
             ) : (
-              <Suspense fallback={<div className="config-model-fallback"><img src={finish.image} alt="SPUR ring preview" /><span>Opening interactive view…</span></div>}>
-                <RingViewer poster={finish.image} color={finish.color} finish={finish.name} orbit={orbit} cameraRevision={cameraRevision} rotating={rotating} onInteract={() => setRotating(false)} />
+              <Suspense fallback={null}>
+                <RingViewer color={finish.color} finish={finish.name} orbit={orbit} cameraRevision={cameraRevision} rotating={rotating} onInteract={() => setRotating(false)} />
               </Suspense>
             )}
           </div>
@@ -117,7 +117,6 @@ export default function CheckoutPage() {
                 {finishes.map((option, index) => <button type="button" key={option.name} aria-pressed={index === finishIndex} aria-label={option.name} onClick={() => setFinishIndex(index)} style={{ "--finish-color": option.swatch } as CSSProperties}><span className="config-swatch" /><span className="finish-label">{option.name}</span></button>)}
               </div>
               <div className="config-selected-finish" aria-live="polite"><div><strong>{finish.name}</strong><span>{finish.code}</span></div><span className="config-check" aria-hidden="true">✓</span></div>
-              <div className="config-finish-detail"><img src={finish.image} alt={`${finish.name} finish detail`} decoding="async" /><div><span>THE FINER DETAILS</span><p>Made for the moments<br />that become ideas.</p><button type="button" onClick={() => setView("photo")}>Explore this finish <span aria-hidden="true">↗</span></button></div></div>
             </>}
 
             {step === 1 && <div className="config-packages">
