@@ -1,6 +1,7 @@
 import Stripe from "stripe";
+import ringPrice from "../shared/ring-price.json" with { type: "json" };
 
-const priceId = "price_1U10I32MUQ7TMzzGlklndE3Z";
+const catalogPriceId = "price_1U10I32MUQ7TMzzGlklndE3Z";
 
 function reply(response, status, payload) {
   response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -48,9 +49,17 @@ export default async function checkout(request, response) {
   };
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const catalogPrice = await stripe.prices.retrieve(catalogPriceId);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          product: catalogPrice.product,
+          currency: "usd",
+          unit_amount: ringPrice.usd * 100,
+        },
+      }],
       success_url: `${page}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${page}?${selection}`,
       customer_creation: "always",

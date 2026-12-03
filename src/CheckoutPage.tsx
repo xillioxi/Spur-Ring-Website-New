@@ -1,9 +1,11 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
 
+import ringPrice from "../shared/ring-price.json";
+
 const RingViewer = lazy(() => import("./RingViewer"));
 const finishes = [
-  { name: "Rose Gold", code: "RG / 01", image: "/photos/ring-sequences/rose-gold-thumb.webp", swatch: "#ddcdb7", color: [0.94, 0.82, 0.66, 1] },
-  { name: "Silver", code: "AG / 02", image: "/photos/stainless_steel.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
+  { name: "Rose Gold", code: "RG / 01", image: "/photos/ring-sequences/rose-gold-thumb.webp", reviewImage: "/photos/review-rose-gold.webp", swatch: "#ddcdb7", color: [0.94, 0.82, 0.66, 1] },
+  { name: "Silver", code: "AG / 02", image: "/photos/stainless_steel.webp", reviewImage: "/photos/review-silver.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
 ];
 const steps = ["Finish", "Package", "Review"];
 const initialOrbit = "0deg 90deg 125%";
@@ -120,15 +122,28 @@ export default function CheckoutPage() {
             </>}
 
             {step === 1 && <div className="config-packages">
-              <div className="config-included"><span aria-hidden="true">✓</span><div><strong>SPUR Ring</strong><p>{finish.name} finish · $299 USD</p></div><span>Selected</span></div>
-              <label className="config-option"><input type="checkbox" checked={chargingCase} onChange={(event) => setChargingCase(event.target.checked)} /><img src="/photos/case.webp" alt="SPUR charging case" loading="lazy" /><span><strong>Mobile charging case</strong><small>Request a case with your order</small></span></label>
-              <label className="config-option"><input type="checkbox" checked={warranty} onChange={(event) => setWarranty(event.target.checked)} /><span className="config-cover-icon" aria-hidden="true">◇</span><span><strong>Extended care</strong><small>Enquire about 5-year cover</small></span></label>
+              <div className="config-included"><span aria-hidden="true">✓</span><div><strong>SPUR Ring</strong><p>{finish.name} finish · ${ringPrice.usd} USD</p></div><span>Selected</span></div>
+              <label className="config-option">
+                <input type="checkbox" checked={chargingCase} onChange={(event) => setChargingCase(event.target.checked)} />
+                <img className="config-case-cutout" src="/photos/charging-case.webp" alt="" />
+                <span className="config-option-copy"><strong>Mobile charging case</strong><small>Request a case with your order</small></span>
+                <span className="config-option-switch" aria-hidden="true" />
+              </label>
+              <label className="config-option">
+                <input type="checkbox" checked={warranty} onChange={(event) => setWarranty(event.target.checked)} />
+                <svg className="config-care-icon" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                  <path d="M40 8c9 7 18 10 26 11v20c0 16-11 27-26 34-15-7-26-18-26-34V19c8-1 17-4 26-11Z" stroke="currentColor" strokeWidth="2.5" />
+                  <path d="m28 40 8 8 17-19" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="config-option-copy"><strong>Extended care</strong><small>Enquire about 5-year cover</small></span>
+                <span className="config-option-switch" aria-hidden="true" />
+              </label>
               <p className="config-option-note">Optional requests are saved with your order. Availability and any additional cost are confirmed separately; they are not charged at checkout.</p>
             </div>}
 
             {step === 2 && <div className="config-review">
-              <div className="config-review-product"><img src={finish.image} alt={`${finish.name} SPUR ring`} /><div><span>YOUR CONFIGURATION</span><h3>SPUR Ring</h3><p>{finish.name}</p><button type="button" onClick={() => goToStep(0)}>Edit finish ↗</button></div></div>
-              <dl><div><dt>SPUR Ring</dt><dd>$299.00 USD</dd></div><div><dt>Finish</dt><dd>{finish.name}</dd></div>{chargingCase && <div><dt>Charging case</dt><dd>Requested</dd></div>}{warranty && <div><dt>Extended care</dt><dd>Enquiry requested</dd></div>}<div><dt>Payment</dt><dd>Secure checkout with Stripe</dd></div></dl>
+              <div className="config-review-product"><img src={finish.reviewImage} alt={`${finish.name} SPUR ring`} /><div><span>YOUR CONFIGURATION</span><h3>SPUR Ring</h3><p>{finish.name}</p><button type="button" onClick={() => goToStep(0)}>Edit finish ↗</button></div></div>
+              <dl><div><dt>SPUR Ring</dt><dd>${ringPrice.usd.toFixed(2)} USD</dd></div><div><dt>Finish</dt><dd>{finish.name}</dd></div>{chargingCase && <div><dt>Charging case</dt><dd>Requested</dd></div>}{warranty && <div><dt>Extended care</dt><dd>Enquiry requested</dd></div>}<div><dt>Payment</dt><dd>Secure checkout with Stripe</dd></div></dl>
               {(chargingCase || warranty) && <p className="config-option-note">Your optional requests are not included in the ring price. We’ll confirm availability and any additional cost separately.</p>}
               <div className="config-delivery"><span aria-hidden="true">↗</span><p>Enter your contact and billing details securely in the next step.</p></div>
             </div>}
@@ -136,7 +151,7 @@ export default function CheckoutPage() {
 
           <div className="config-panel-footer">
             {checkoutError && <p className="config-payment-error" role="alert">{checkoutError}</p>}
-            <div className="config-price"><div><span>SPUR RING</span><strong>$299 <small>USD</small></strong></div><span>{step === 2 ? "Ring subtotal" : finish.name}</span></div>
+            <div className="config-price"><div><span>SPUR RING</span><strong>${ringPrice.usd} <small>USD</small></strong></div><span>{step === 2 ? "Ring subtotal" : finish.name}</span></div>
             <div className="config-actions">{step > 0 && <button type="button" className="config-previous" onClick={() => goToStep(step - 1)} disabled={checkoutLoading} aria-label="Previous configuration step">←</button>}<button className="config-continue" type="button" disabled={checkoutLoading} onClick={step === 2 ? startCheckout : () => goToStep(step + 1)}>{checkoutLoading ? "Connecting to checkout…" : step === 2 ? "Continue to checkout" : step === 0 ? "Continue to package" : "Review your ring"}<span aria-hidden="true">↗</span></button></div>
             <p className="config-secure"><span aria-hidden="true">⌑</span> {step === 2 ? "Secure payment powered by Stripe" : "Your next great idea starts here."}</p>
           </div>
