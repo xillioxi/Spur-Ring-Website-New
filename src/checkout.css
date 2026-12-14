@@ -143,7 +143,8 @@ p, h1, h2, h3 { margin: 0; }
   border: 1px solid #ffffff32; border-radius: 3px;
   color: #c3cbb8; font-size: 12px; line-height: 1.35;
 }
-.config-payment label:hover span { border-color: #919c84; }
+.config-payment :is(label,a):hover span { border-color: #919c84; }
+.config-payment:disabled a { pointer-events: none; }
 .config-payment input:checked + span { color: #e0e9ce; background: #273122; border-color: #c6d5aa; box-shadow: inset 0 -2px #c6d5aa; }
 .config-payment input:focus-visible + span { outline: 2px solid #dbdfc1; outline-offset: 2px; }
 .config-payment:disabled { opacity: .6; }

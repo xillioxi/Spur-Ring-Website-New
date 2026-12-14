@@ -36,7 +36,7 @@ const methods = [
 ] as const;
 type PaymentMethod = typeof methods[number]["id"];
 const ringName = t("SPUR Ring", "SPUR 智能戒指");
-const currency = t("USD", "美元");
+const wechatPrice = "¥" + ringPrice.cny.toLocaleString("zh-CN");
 const initialOrbit = "0deg 90deg 125%";
 
 export default function CheckoutPage() {
@@ -48,7 +48,7 @@ export default function CheckoutPage() {
   const [chargingCase, setChargingCase] = useState(returned.get("case") === "1");
   const [warranty, setWarranty] = useState(returned.get("care") === "1");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    methods.find((item) => item.id === returned.get("paymentMethod"))?.id ?? "auto",
+    methods.find(({ id }) => id === returned.get("paymentMethod") && (locale === "zh" || id !== "wechat_pay"))?.id ?? "auto",
   );
   const [orbit, setOrbit] = useState(initialOrbit);
   const [cameraRevision, setCameraRevision] = useState(0);
@@ -60,10 +60,15 @@ export default function CheckoutPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const panel = useRef<HTMLElement>(null);
   const finish = finishes[finishIndex];
+  const wechat = locale === "zh" && paymentMethod === "wechat_pay";
+  const price = wechat ? wechatPrice : "$" + ringPrice.usd;
+  const currency = wechat ? "人民币" : t("USD", "美元");
   const selection = new URLSearchParams({ finish: finish.name, step: steps[step].id });
   if (chargingCase) selection.set("case", "1");
   if (warranty) selection.set("care", "1");
   if (paymentMethod !== "auto") selection.set("paymentMethod", paymentMethod);
+  const chineseWallet = new URLSearchParams(selection);
+  chineseWallet.set("paymentMethod", "wechat_pay");
 
   // Return mobile customers directly to their selection after switching language or leaving Stripe.
   useEffect(() => {
@@ -188,7 +193,7 @@ export default function CheckoutPage() {
             </>}
 
             {step === 1 && <div className="config-packages">
-              <div className="config-included"><span aria-hidden="true">✓</span><div><strong>{ringName}</strong><p>{t(`${finish.label} finish`, finish.label)} · ${ringPrice.usd} {currency}</p></div><span>{t("Selected", "已选")}</span></div>
+              <div className="config-included"><span aria-hidden="true">✓</span><div><strong>{ringName}</strong><p>{t(`${finish.label} finish`, finish.label)} · {price} {currency}</p></div><span>{t("Selected", "已选")}</span></div>
               <label className="config-option">
                 <input type="checkbox" checked={chargingCase} onChange={(event) => setChargingCase(event.target.checked)} />
                 <img className="config-case-cutout" src="/photos/charging-case.webp" alt="" />
@@ -216,7 +221,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
               <dl>
-                <div><dt>{ringName}</dt><dd>${ringPrice.usd.toFixed(2)} {currency}</dd></div>
+                <div><dt>{ringName}</dt><dd>{price}.00 {currency}</dd></div>
                 <div><dt>{t("Finish", "颜色")}</dt><dd>{finish.label}</dd></div>
                 {chargingCase && <div><dt>{t("Charging case", "充电盒")}</dt><dd>{t("Requested", "申请加购")}</dd></div>}
                 {warranty && <div><dt>{t("Extended care", "延保服务")}</dt><dd>{t("Enquiry requested", "申请咨询")}</dd></div>}
@@ -231,7 +236,12 @@ export default function CheckoutPage() {
               <fieldset className="config-payment" disabled={checkoutLoading}>
                 <legend>{t("Payment method", "支付方式")}</legend>
                 <div>
-                  {methods.map(({ id, label }) => (
+                  {methods.map(({ id, label }) => id === "wechat_pay" && locale === "en" ? (
+                    <a key={id} href={`/zh/preorder/?${chineseWallet}`} hrefLang="zh-CN"
+                      aria-label={`WeChat Pay · Open Chinese checkout at ${wechatPrice} CNY`}>
+                      <span>WeChat Pay<br />中文 · CNY ↗</span>
+                    </a>
+                  ) : (
                     <label key={id}>
                       <input type="radio" name="paymentMethod" value={id} checked={paymentMethod === id}
                         onChange={() => { setPaymentMethod(id); setCheckoutError(""); }} />
@@ -242,11 +252,15 @@ export default function CheckoutPage() {
               </fieldset>
             )}
             {checkoutError && <p className="config-payment-error" role="alert">{checkoutError}</p>}
-            <div className="config-price"><div><span>{t("SPUR RING", ringName)}</span><strong>${ringPrice.usd} <small>{currency}</small></strong></div><span>{step === 2 ? t("Ring subtotal", "戒指小计") : finish.label}</span></div>
+            <div className="config-price" aria-live="polite" aria-atomic="true">
+              <div><span>{t("SPUR RING", ringName)}</span><strong>{price} <small>{currency}</small></strong></div>
+              <span>{step === 2 ? t("Ring subtotal", "戒指小计") : finish.label}</span>
+            </div>
             <div className="config-actions">
               {step > 0 && <button type="button" className="config-previous" onClick={() => goToStep(step - 1)} disabled={checkoutLoading} aria-label={t("Previous configuration step", "上一步")}>←</button>}
               <button className="config-continue" type="button" disabled={checkoutLoading} onClick={step === 2 ? startCheckout : () => goToStep(step + 1)}>
-                {checkoutLoading ? t("Connecting to checkout…", "正在打开付款页面…") : steps[step].action}<span aria-hidden="true">↗</span>
+                {checkoutLoading ? t("Connecting to checkout…", "正在打开付款页面…")
+                  : step === 2 && wechat ? `微信支付 ${price}` : steps[step].action}<span aria-hidden="true">↗</span>
               </button>
             </div>
             <p className="config-secure"><span aria-hidden="true">⌑</span> {step === 2 ? t("Secure payment powered by Stripe", "由 Stripe 提供安全支付服务") : t("Your next great idea starts here.", "从这里，记下下一个好点子。")}</p>

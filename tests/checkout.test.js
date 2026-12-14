@@ -47,9 +47,13 @@ for (const locale of ["en", "zh"]) {
       assert.equal(session.custom_text.submit.message, locale === "zh" ? "SPUR 智能戒指 · 玫瑰金" : "SPUR Ring · Rose Gold");
       assert.deepEqual(session.payment_method_types, paymentMethod === "auto" ? undefined : [paymentMethod]);
       assert.deepEqual(session.payment_method_options, paymentMethod === "alipay" ? undefined : { wechat_pay: { client: "web" } });
+      const useYuan = locale === "zh" && paymentMethod === "wechat_pay";
       assert.deepEqual(session.line_items, [{
         quantity: 1,
-        price_data: { product: "prod_ring", currency: "usd", unit_amount: ringPrice.usd * 100 },
+        price_data: {
+          product: "prod_ring", currency: useYuan ? "cny" : "usd",
+          unit_amount: useYuan ? 158800 : ringPrice.usd * 100,
+        },
       }]);
       assert.equal(session.allow_promotion_codes, true);
       assert.equal(session.billing_address_collection, "required");
@@ -68,6 +72,15 @@ for (const locale of ["en", "zh"]) {
     });
   }
 }
+
+test("Chinese WeChat Pay ignores client prices and preserves the selected finish on cancellation", async (t) => {
+  const { create } = mockStripe(t);
+  await submit({ color: "Silver", locale: "zh", paymentMethod: "wechat_pay", currency: "usd", unit_amount: 1 });
+  const session = create.mock.calls[0].arguments[0];
+  assert.equal(session.line_items[0].price_data.currency, "cny");
+  assert.equal(session.line_items[0].price_data.unit_amount, 158800);
+  assert.equal(session.cancel_url, site + "/zh/preorder/?finish=Silver&paymentMethod=wechat_pay");
+});
 
 test("older clients retain dynamic checkout in English", async (t) => {
   const { create } = mockStripe(t);
