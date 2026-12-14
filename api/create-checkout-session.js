@@ -51,12 +51,11 @@ export default async function checkout(request, response) {
   const origin = process.env.SITE_URL || (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`) || "http://127.0.0.1:5173";
   const page = new URL(chinese ? "/zh/preorder/" : "/preorder/", origin);
   const selection = new URLSearchParams({ finish: body.color });
-  if (body.chargingCase === true) selection.set("case", "1");
   if (body.warranty === true) selection.set("care", "1");
   if (paymentMethod !== "auto") selection.set("paymentMethod", paymentMethod);
   const metadata = {
     color: body.color,
-    charging_case: body.chargingCase === true ? "Selected" : "Not selected",
+    charging_case: "Included",
     warranty: body.warranty === true ? "Selected" : "Not selected",
   };
   // Keep Stripe's dynamic payment methods unless the customer chose a specific wallet.
@@ -66,8 +65,8 @@ export default async function checkout(request, response) {
   if (paymentMethod !== "auto") methods.payment_method_types = [paymentMethod];
   if (paymentMethod !== "alipay") methods.payment_method_options = { wechat_pay: { client: "web" } };
   const summary = chinese
-    ? `SPUR 智能戒指 · ${body.color === "Rose Gold" ? "玫瑰金" : "银色"}`
-    : `SPUR Ring · ${body.color}`;
+    ? `SPUR 智能戒指 · ${body.color === "Rose Gold" ? "玫瑰金" : "银色"}（含便携充电盒）`
+    : `SPUR Ring · ${body.color} · Charging case included`;
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const catalogPrice = await stripe.prices.retrieve(catalogPriceId);
