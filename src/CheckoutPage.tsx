@@ -12,20 +12,18 @@ const finishes = [
 const steps = [
   {
     id: "finish", label: t("Finish", "颜色"),
-    title: t("A finish that feels like you.", "挑选喜欢的颜色"),
-    intro: t("Choose your ring in Rose Gold or Silver.", "玫瑰金和银色，两款可选。"),
+    title: t("Choose your finish", "挑选喜欢的颜色"),
+    intro: t("Preview your ring in Rose Gold or Silver.", "玫瑰金和银色，两款可选。"),
     action: t("Continue to package", "选择配件与服务"),
   },
   {
     id: "package", label: t("Package", "选配"),
-    title: t("Complete your setup.", "选择配件与服务"),
-    intro: t("Tell us what you’d like alongside your ring.", "可按需申请充电盒或咨询延保服务。"),
+    title: t("Complete your setup", "选择配件与服务"),
     action: t("Review your ring", "核对订单"),
   },
   {
     id: "review", label: t("Review", "确认"),
-    title: t("Consider it yours.", "确认订单"),
-    intro: t("Review your ring and choose a payment method.", "请核对选购信息，再选择支付方式。"),
+    title: t("Review your order", "确认订单"),
     action: t("Continue to checkout", "前往付款"),
   },
 ];
@@ -38,6 +36,21 @@ type PaymentMethod = typeof methods[number]["id"];
 const ringName = t("SPUR Ring", "SPUR 智能戒指");
 const wechatPrice = "¥" + ringPrice.cny.toLocaleString("zh-CN");
 const initialOrbit = "0deg 90deg 125%";
+
+const marks = {
+  visa: "Visa", mastercard: "Mastercard", amex: "American Express",
+  alipay: "Alipay", "wechat-pay": "WeChat Pay", stripe: "Stripe",
+} as const;
+const cards = ["visa", "mastercard", "amex"] as const;
+const paymentMarks = [...cards, "alipay", "wechat-pay"] as const;
+
+function Mark({ brand, decorative = false }: { brand: keyof typeof marks; decorative?: boolean }) {
+  return <img className={`payment-mark mark-${brand}`} src={`/payment/${brand}.svg`} alt={decorative ? "" : marks[brand]} />;
+}
+
+function Check() {
+  return <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 8 3.4 3.4L13 4.6" /></svg>;
+}
 
 export default function CheckoutPage() {
   const [returned] = useState(() => new URLSearchParams(location.search));
@@ -124,12 +137,17 @@ export default function CheckoutPage() {
   return (
     <main className="configurator" data-finish={finish.name}>
       <header className="config-header">
-        <a className="config-back" href={home}><span aria-hidden="true">←</span> {t("Back to SPUR", "返回首页")}</a>
-        <a className="config-brand" href={home} aria-label={t("SPUR home", "SPUR 首页")}>SPUR</a>
-        <div className="config-header-actions">
-          <span className="config-header-label">{t("THE RING STUDIO", "戒指选购")} <span aria-hidden="true">/</span> 01</span>
-          <a className="config-language" href={`${alternate.path}?${selection}`} lang={alternate.lang} hrefLang={alternate.lang}>{alternate.label}</a>
-        </div>
+        <a className="config-back" href={home} aria-label={t("Back to SPUR", "返回首页")}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+          {t("Back to SPUR", "返回首页")}
+        </a>
+        <a className="config-brand" href={home} aria-label={t("SPUR home", "SPUR 首页")}>spur.</a>
+        <a className="config-language" href={`${alternate.path}?${selection}`} lang={alternate.lang} hrefLang={alternate.lang}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
+          </svg>
+          {alternate.label}
+        </a>
       </header>
 
       <div className="config-workspace">
@@ -160,8 +178,14 @@ export default function CheckoutPage() {
               </a>
             )}
             {view === "3d" && <>
-              <button type="button" onClick={resetView} aria-label={t("Reset product view", "重置戒指视角")} title={t("Reset view", "重置视角")}>↺</button>
-              <button type="button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)} aria-label={rotating ? t("Pause ring rotation", "暂停旋转") : t("Rotate ring automatically", "自动旋转戒指")}>{rotating ? "Ⅱ" : "▷"}</button>
+              <button type="button" onClick={resetView} aria-label={t("Reset product view", "重置戒指视角")} title={t("Reset view", "重置视角")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 1.2 8" /></svg>
+              </button>
+              <button type="button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)} aria-label={rotating ? t("Pause ring rotation", "暂停旋转") : t("Rotate ring automatically", "自动旋转戒指")}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                  {rotating ? <path d="M8 5v14M16 5v14" /> : <path d="M6 4l13 8-13 8Z" />}
+                </svg>
+              </button>
               <button type="button" onClick={() => { setRotating(false); setOrbit("-51deg 122deg 120%"); setCameraRevision((value) => value + 1); }} aria-label={t("View ring from the front", "查看戒指正面")}>{t("Front", "正面")}</button>
             </>}
             <button type="button" className="config-detail-toggle" aria-expanded={showSpecs} aria-controls="ring-specifications" onClick={() => setShowSpecs((value) => !value)}>{t("Product details", "产品详情")} <span aria-hidden="true">{showSpecs ? "−" : "+"}</span></button>
@@ -182,23 +206,27 @@ export default function CheckoutPage() {
 
         <section ref={panel} className="config-panel" aria-label={t("Configure your SPUR ring", "选购 SPUR 智能戒指")}>
           <nav className="config-steps" aria-label={t("Configuration steps", "选购步骤")}>
-            {steps.map(({ id, label }, index) => <button type="button" key={id} aria-current={step === index ? "step" : undefined} onClick={() => goToStep(index)} disabled={checkoutLoading}><span>{index < step ? "✓" : `0${index + 1}`}</span>{label}</button>)}
+            {steps.map(({ id, label }, index) => <button type="button" key={id} aria-current={step === index ? "step" : undefined} onClick={() => goToStep(index)} disabled={checkoutLoading}><span aria-hidden="true">{index < step ? <Check /> : index + 1}</span>{label}</button>)}
           </nav>
           <div className="config-panel-content">
-            <p className="config-kicker">{t("YOUR SPUR, YOUR WAY", "你的 SPUR，由你搭配")}</p>
             <h2 ref={heading} tabIndex={-1}>{steps[step].title}</h2>
-            <p className="config-panel-intro">{steps[step].intro}</p>
+            {steps[step].intro && <p className="config-panel-intro">{steps[step].intro}</p>}
 
-            {step === 0 && <>
-              <div className="config-selection-heading"><span>{t("SELECT FINISH", "选择颜色")}</span><span>0{finishIndex + 1} / 0{finishes.length}</span></div>
+            {step === 0 && (
               <div className="config-finishes" role="group" aria-label={t("Ring finish", "戒指颜色")}>
-                {finishes.map((option, index) => <button type="button" key={option.name} aria-pressed={index === finishIndex} onClick={() => setFinishIndex(index)} style={{ "--finish-color": option.swatch } as CSSProperties}><span className="config-swatch" /><span className="finish-label">{option.label}</span></button>)}
+                {finishes.map((option, index) => (
+                  <button type="button" key={option.name} aria-pressed={index === finishIndex}
+                    onClick={() => setFinishIndex(index)} style={{ "--finish-color": option.swatch } as CSSProperties}>
+                    <span className="config-check"><Check /></span>
+                    <img src={option.reviewImage} alt="" />
+                    <span className="finish-label"><span className="config-swatch" />{option.label}</span>
+                  </button>
+                ))}
               </div>
-              <div className="config-selected-finish" aria-live="polite"><div><strong>{finish.label}</strong><span>{finish.code}</span></div><span className="config-check" aria-hidden="true">✓</span></div>
-            </>}
+            )}
 
             {step === 1 && <div className="config-packages">
-              <div className="config-included"><span aria-hidden="true">✓</span><div><strong>{ringName}</strong><p>{t(`${finish.label} finish`, finish.label)} · {price} {currency}</p></div><span>{t("Selected", "已选")}</span></div>
+              <div className="config-included"><span aria-hidden="true"><Check /></span><div><strong>{ringName}</strong><p>{t(`${finish.label} finish`, finish.label)} · {price} {currency}</p></div><span>{t("Selected", "已选")}</span></div>
               <label className="config-option">
                 <input type="checkbox" checked={chargingCase} onChange={(event) => setChargingCase(event.target.checked)} />
                 <img className="config-case-cutout" src="/photos/charging-case.webp" alt="" />
@@ -214,25 +242,27 @@ export default function CheckoutPage() {
                 <span className="config-option-copy"><strong>{t("Extended care", "延保服务")}</strong><small>{t("Enquire about 5-year cover", "咨询 5 年保障计划")}</small></span>
                 <span className="config-option-switch" aria-hidden="true" />
               </label>
-              <p className="config-option-note">{t("We’ll save your requests with your order and confirm availability and any additional cost separately. You’ll only pay for the ring at checkout.", "我们会随订单记录你的选配需求，另行确认是否可提供及相关费用。本次仅收取戒指费用。")}</p>
+              <p className="config-option-note">{t("You’ll only pay for the ring today. We’ll confirm availability and any extra costs separately.", "我们会随订单记录你的选配需求，另行确认是否可提供及相关费用。本次仅收取戒指费用。")}</p>
             </div>}
 
             {step === 2 && <div className="config-review">
               <div className="config-review-product">
-                <img src={finish.reviewImage} alt={`${finish.label} ${ringName}`} />
+                <img src={finish.reviewImage} alt="" />
                 <div>
-                  <span>{t("YOUR CONFIGURATION", "已选款式")}</span><h3>{ringName}</h3><p>{finish.label}</p>
-                  <button type="button" onClick={() => goToStep(0)}>{t("Edit finish", "更换颜色")} ↗</button>
+                  <dl>
+                    <div><dt>{ringName}</dt><dd>{price}.00 {currency}</dd></div>
+                    <div><dt>{t("Finish", "颜色")}</dt><dd>{finish.label}</dd></div>
+                  </dl>
+                  <button type="button" onClick={() => goToStep(0)}>{t("Edit finish", "更换颜色")}</button>
                 </div>
               </div>
-              <dl>
-                <div><dt>{ringName}</dt><dd>{price}.00 {currency}</dd></div>
-                <div><dt>{t("Finish", "颜色")}</dt><dd>{finish.label}</dd></div>
-                {chargingCase && <div><dt>{t("Charging case", "充电盒")}</dt><dd>{t("Requested", "申请加购")}</dd></div>}
-                {warranty && <div><dt>{t("Extended care", "延保服务")}</dt><dd>{t("Enquiry requested", "申请咨询")}</dd></div>}
-              </dl>
-              {(chargingCase || warranty) && <p className="config-option-note">{t("Your optional requests are not included in the ring price. We’ll confirm availability and any additional cost separately.", "戒指价格不含选配项目。我们会另行确认是否可提供及相关费用。")}</p>}
-              <div className="config-delivery"><span aria-hidden="true">↗</span><p>{t("Enter your contact and billing details securely in the next step.", "请在下一步填写联系方式和账单信息。")}</p></div>
+              {(chargingCase || warranty) ? <>
+                <dl className="config-review-extras">
+                  {chargingCase && <div><dt>{t("Charging case", "充电盒")}</dt><dd>{t("Requested", "申请加购")}</dd></div>}
+                  {warranty && <div><dt>{t("Extended care", "延保服务")}</dt><dd>{t("Enquiry requested", "申请咨询")}</dd></div>}
+                </dl>
+                <p className="config-option-note">{t("Extras are excluded from today’s total. We’ll confirm availability and costs separately.", "戒指价格不含选配项目。我们会另行确认是否可提供及相关费用。")}</p>
+              </> : <p className="config-option-note">{t("You’ll enter your contact and billing details at checkout.", "请在下一步填写联系方式和账单信息。")}</p>}
             </div>}
           </div>
 
@@ -244,13 +274,18 @@ export default function CheckoutPage() {
                   {methods.map(({ id, label }) => id === "wechat_pay" && locale === "en" ? (
                     <a key={id} href={`/zh/preorder/?${chineseWallet}`} hrefLang="zh-CN"
                       aria-label={`WeChat Pay · Open Chinese checkout at ${wechatPrice} CNY`}>
-                      <span>WeChat Pay<br />中文 · CNY ↗</span>
+                      <span><Mark brand="wechat-pay" decorative />WeChat Pay<small>中文 · CNY ↗</small></span>
                     </a>
                   ) : (
                     <label key={id}>
                       <input type="radio" name="paymentMethod" value={id} checked={paymentMethod === id}
                         onChange={() => { setPaymentMethod(id); setCheckoutError(""); }} />
-                      <span>{label}</span>
+                      <span>
+                        {id === "auto"
+                          ? <span className="card-marks">{cards.map((brand) => <Mark key={brand} brand={brand} decorative />)}</span>
+                          : <Mark brand={id === "alipay" ? "alipay" : "wechat-pay"} decorative />}
+                        {label}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -258,25 +293,31 @@ export default function CheckoutPage() {
             )}
             {checkoutError && <p className="config-payment-error" role="alert">{checkoutError}</p>}
             <div className="config-price" aria-live="polite" aria-atomic="true">
-              <div><span>{t("SPUR RING", ringName)}</span><strong>{price} <small>{currency}</small></strong></div>
-              <span>{step === 2 ? t("Ring subtotal", "戒指小计") : finish.label}</span>
+              <div>{step === 2 ? t("Ring subtotal", "戒指小计") : ringName}<span>{finish.label}</span></div>
+              <strong>{price} <small>{currency}</small></strong>
             </div>
             <div className="config-actions">
-              {step > 0 && <button type="button" className="config-previous" onClick={() => goToStep(step - 1)} disabled={checkoutLoading} aria-label={t("Previous configuration step", "上一步")}>←</button>}
+              {step > 0 && <button type="button" className="config-previous" onClick={() => goToStep(step - 1)} disabled={checkoutLoading} aria-label={t("Previous configuration step", "上一步")}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+              </button>}
               <button className="config-continue" type="button" disabled={checkoutLoading} onClick={step === 2 ? startCheckout : () => goToStep(step + 1)}>
                 {checkoutLoading ? t("Connecting to checkout…", "正在打开付款页面…")
-                  : step === 2 && wechat ? `微信支付 ${price}` : steps[step].action}<span aria-hidden="true">↗</span>
+                  : step === 2 && wechat ? `微信支付 ${price}` : steps[step].action}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
               </button>
             </div>
             <p className="config-secure">
-              {step === 2 ? <>
-                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
-                  <rect x="3" y="7" width="10" height="8" rx="2" />
-                  <path d="M5 7V4.5a3 3 0 0 1 6 0V7M8 10v2" />
-                </svg>
-                {t("Secure payment powered by Stripe", "由 Stripe 提供安全支付服务")}
-              </> : t("Your next great idea starts here.", "从这里，记下下一个好点子。")}
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35">
+                <rect x="3" y="7" width="10" height="8" rx="2" />
+                <path d="M5 7V4.5a3 3 0 0 1 6 0V7M8 10v2" />
+              </svg>
+              {t("Secure checkout with", "安全支付服务由")} <Mark brand="stripe" />{t("", "提供")}
             </p>
+            {step !== 2 && (
+              <div className="payment-badges" role="group" aria-label={t("Payment options", "支付方式")}>
+                {paymentMarks.map((brand) => <span key={brand}><Mark brand={brand} /></span>)}
+              </div>
+            )}
           </div>
         </section>
       </div>
