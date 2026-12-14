@@ -6,9 +6,9 @@ import { alternate, home, locale, t } from "./checkoutLocale";
 const RingViewer = lazy(() => import("./RingViewer"));
 // Keep Stripe, model materials, CSS selectors and cancellation URLs on the same finish IDs.
 const finishes = [
-  { name: "Rose Gold", label: t("Rose Gold", "玫瑰金"), code: "RG / 01", image: "/photos/ring-sequences/rose-gold-thumb.webp", reviewImage: "/photos/review-rose-gold.webp", swatch: "#ddcdb7", color: [0.94, 0.82, 0.66, 1] },
-  { name: "Silver", label: t("Silver", "银色"), code: "AG / 02", image: "/photos/stainless_steel.webp", reviewImage: "/photos/review-silver.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
-];
+  { name: "Rose Gold", label: t("Rose Gold", "玫瑰金"), reviewImage: "/photos/review-rose-gold.webp", swatch: "#ddcdb7", color: [0.94, 0.82, 0.66, 1] },
+  { name: "Silver", label: t("Silver", "银色"), reviewImage: "/photos/review-silver.webp", swatch: "#d3d5d5", color: [0.8, 0.82, 0.84, 1] },
+] as const;
 const steps = [
   {
     id: "finish", label: t("Finish", "颜色"),
@@ -35,7 +35,6 @@ const methods = [
 type PaymentMethod = typeof methods[number]["id"];
 const ringName = t("SPUR Ring", "SPUR 智能戒指");
 const wechatPrice = "¥" + ringPrice.cny.toLocaleString("zh-CN");
-const initialOrbit = "0deg 90deg 125%";
 
 const marks = {
   visa: "Visa", mastercard: "Mastercard", amex: "American Express",
@@ -63,10 +62,6 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
     methods.find(({ id }) => id === returned.get("paymentMethod") && (locale === "zh" || id !== "wechat_pay"))?.id ?? "auto",
   );
-  const [orbit, setOrbit] = useState(initialOrbit);
-  const [cameraRevision, setCameraRevision] = useState(0);
-  const [rotating, setRotating] = useState(false);
-  const [view, setView] = useState<"3d" | "photo">("3d");
   const [showSpecs, setShowSpecs] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -99,13 +94,6 @@ export default function CheckoutPage() {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "nearest" });
     });
-  }
-
-  function resetView() {
-    setOrbit(initialOrbit);
-    setCameraRevision((value) => value + 1);
-    setRotating(false);
-    setView("3d");
   }
 
   async function startCheckout() {
@@ -154,41 +142,20 @@ export default function CheckoutPage() {
         <section className="config-stage" aria-label={t("SPUR ring preview", "SPUR 智能戒指预览")}>
           <div className="config-stage-title">
             <span>{t("DESIGNED TO GO WITH YOU", "随行，随心")}</span>
-            <h1>{t("Make it", "戴出")}<br /><em>{t("yours.", "你的风格")}</em></h1>
+            <h1>{t("Make it ", "戴出")}<br /><em>{t("yours.", "你的风格")}</em></h1>
           </div>
           <div className="config-stage-product">
-            {view === "photo" ? (
-              <img key={finish.name} className="config-finish-photo" src={finish.reviewImage} alt={t(`${finish.label} SPUR ring`, `${finish.label} SPUR 智能戒指`)} />
-            ) : (
-              <Suspense fallback={<img className="config-finish-photo" src={finish.reviewImage} alt={finish.label} />}>
-                <RingViewer color={finish.color} finish={finish.name} label={finish.label} poster={finish.reviewImage} orbit={orbit} cameraRevision={cameraRevision} rotating={rotating} onInteract={() => setRotating(false)} />
-              </Suspense>
-            )}
+            <Suspense fallback={<img className="config-finish-photo" src={finish.reviewImage} alt={finish.label} />}>
+              <RingViewer color={finish.color} finish={finish.name} label={finish.label} poster={finish.reviewImage} />
+            </Suspense>
           </div>
-          <div className="config-stage-floor" aria-hidden="true" />
-          <div className="config-stage-meta"><p>{ringName} <span>{finish.code}</span></p><span>{view === "3d" ? t("Drag to rotate · Scroll to explore", "拖动旋转 · 滚动缩放") : t("Studio finish photograph", "产品实拍")}</span></div>
-          <div className="config-view-toolbar" role="group" aria-label={t("Preview controls", "预览控制")}>
-            <div className="config-view-switch" role="group" aria-label={t("Preview type", "预览方式")}>
-              <button type="button" aria-pressed={view === "3d"} onClick={() => setView("3d")}>3D</button>
-              <button type="button" aria-pressed={view === "photo"} onClick={() => setView("photo")}>{t("Photo", "实拍")}</button>
-            </div>
-            {view === "photo" && (
-              <a className="config-studio-link" href={finish.image} target="_blank" rel="noopener noreferrer">
-                {t("Studio shot", "棚拍原图")} <span aria-hidden="true">↗</span>
-              </a>
-            )}
-            {view === "3d" && <>
-              <button type="button" onClick={resetView} aria-label={t("Reset product view", "重置戒指视角")} title={t("Reset view", "重置视角")}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 1.2 8" /></svg>
-              </button>
-              <button type="button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)} aria-label={rotating ? t("Pause ring rotation", "暂停旋转") : t("Rotate ring automatically", "自动旋转戒指")}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-                  {rotating ? <path d="M8 5v14M16 5v14" /> : <path d="M6 4l13 8-13 8Z" />}
-                </svg>
-              </button>
-              <button type="button" onClick={() => { setRotating(false); setOrbit("-51deg 122deg 120%"); setCameraRevision((value) => value + 1); }} aria-label={t("View ring from the front", "查看戒指正面")}>{t("Front", "正面")}</button>
-            </>}
-            <button type="button" className="config-detail-toggle" aria-expanded={showSpecs} aria-controls="ring-specifications" onClick={() => setShowSpecs((value) => !value)}>{t("Product details", "产品详情")} <span aria-hidden="true">{showSpecs ? "−" : "+"}</span></button>
+          <div className="config-stage-meta">
+            <p>{ringName} <span key={finish.name}>{finish.label}</span></p>
+            <button type="button" className="config-detail-toggle" aria-expanded={showSpecs}
+              aria-controls="ring-specifications" onClick={() => setShowSpecs((value) => !value)}>
+              {t("Product details", "产品详情")}
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 8h12M8 2v12" /></svg>
+            </button>
           </div>
           {showSpecs && (
             <div className="config-specs" id="ring-specifications">
@@ -205,10 +172,10 @@ export default function CheckoutPage() {
         </section>
 
         <section ref={panel} className="config-panel" aria-label={t("Configure your SPUR ring", "选购 SPUR 智能戒指")}>
-          <nav className="config-steps" aria-label={t("Configuration steps", "选购步骤")}>
+          <nav className="config-steps" style={{ "--step": step } as CSSProperties} aria-label={t("Configuration steps", "选购步骤")}>
             {steps.map(({ id, label }, index) => <button type="button" key={id} aria-current={step === index ? "step" : undefined} onClick={() => goToStep(index)} disabled={checkoutLoading}><span aria-hidden="true">{index < step ? <Check /> : index + 1}</span>{label}</button>)}
           </nav>
-          <div className="config-panel-content">
+          <div className="config-panel-content" key={steps[step].id}>
             <h2 ref={heading} tabIndex={-1}>{steps[step].title}</h2>
             {steps[step].intro && <p className="config-panel-intro">{steps[step].intro}</p>}
 
@@ -294,7 +261,7 @@ export default function CheckoutPage() {
             {checkoutError && <p className="config-payment-error" role="alert">{checkoutError}</p>}
             <div className="config-price" aria-live="polite" aria-atomic="true">
               <div>{step === 2 ? t("Ring subtotal", "戒指小计") : ringName}<span>{finish.label}</span></div>
-              <strong>{price} <small>{currency}</small></strong>
+              <strong key={currency}>{price} <small>{currency}</small></strong>
             </div>
             <div className="config-actions">
               {step > 0 && <button type="button" className="config-previous" onClick={() => goToStep(step - 1)} disabled={checkoutLoading} aria-label={t("Previous configuration step", "上一步")}>
