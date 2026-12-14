@@ -13,12 +13,12 @@ const steps = [
   {
     id: "finish", label: t("Finish", "颜色"),
     title: t("Choose your finish", "挑选喜欢的颜色"),
-    intro: t("Preview your ring in Rose Gold or Silver.", "玫瑰金和银色，两款可选。"),
-    action: t("Continue to package", "选择配件与服务"),
+    intro: t("Both finishes include a charging case.", "两款戒指均随附便携充电盒。"),
+    action: t("Continue to package", "查看套装"),
   },
   {
-    id: "package", label: t("Package", "选配"),
-    title: t("Complete your setup", "选择配件与服务"),
+    id: "package", label: t("Package", "套装"),
+    title: t("Your package", "套装与服务"),
     action: t("Review your ring", "核对订单"),
   },
   {
@@ -34,6 +34,8 @@ const methods = [
 ] as const;
 type PaymentMethod = typeof methods[number]["id"];
 const ringName = t("SPUR Ring", "SPUR 智能戒指");
+const caseName = t("Charging case", "便携充电盒");
+const included = t("Included", "已包含");
 const wechatPrice = "¥" + ringPrice.cny.toLocaleString("zh-CN");
 
 const marks = {
@@ -57,7 +59,6 @@ export default function CheckoutPage() {
   const [finishIndex, setFinishIndex] = useState(Math.max(restoredFinish, 0));
   const restoredStep = steps.findIndex((item) => item.id === returned.get("step"));
   const [step, setStep] = useState(restoredStep >= 0 ? restoredStep : restoredFinish < 0 ? 0 : 2);
-  const [chargingCase, setChargingCase] = useState(returned.get("case") === "1");
   const [warranty, setWarranty] = useState(returned.get("care") === "1");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
     methods.find(({ id }) => id === returned.get("paymentMethod") && (locale === "zh" || id !== "wechat_pay"))?.id ?? "auto",
@@ -72,7 +73,6 @@ export default function CheckoutPage() {
   const price = wechat ? wechatPrice : "$" + ringPrice.usd;
   const currency = wechat ? "人民币" : t("USD", "美元");
   const selection = new URLSearchParams({ finish: finish.name, step: steps[step].id });
-  if (chargingCase) selection.set("case", "1");
   if (warranty) selection.set("care", "1");
   if (paymentMethod !== "auto") selection.set("paymentMethod", paymentMethod);
   const chineseWallet = new URLSearchParams(selection);
@@ -104,7 +104,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept-Language": locale },
-        body: JSON.stringify({ color: finish.name, chargingCase, warranty, locale, paymentMethod }),
+        body: JSON.stringify({ color: finish.name, warranty, locale, paymentMethod }),
       });
       if (!response.headers.get("content-type")?.includes("application/json")) {
         throw new Error("Invalid response");
@@ -161,6 +161,7 @@ export default function CheckoutPage() {
             <div className="config-specs" id="ring-specifications">
               <h2>{t("Small form. Clear thinking.", "小巧指环，理清思绪。")}</h2>
               <dl>
+                <div><dt>{t("In the box", "包装内容")}</dt><dd>{t("SPUR Ring and charging case", "SPUR 智能戒指和便携充电盒")}</dd></div>
                 <div><dt>{t("Capture", "记录")}</dt><dd>{t("One-touch voice recording", "一键录音")}</dd></div>
                 <div><dt>{t("Battery", "续航")}</dt><dd>{t("Up to 8 hours of recording", "最长可录音 8 小时")}</dd></div>
                 <div><dt>{t("Protection", "防护")}</dt><dd>{t("IP65 water and dust resistance", "IP65 级防尘防水")}</dd></div>
@@ -194,12 +195,11 @@ export default function CheckoutPage() {
 
             {step === 1 && <div className="config-packages">
               <div className="config-included"><span aria-hidden="true"><Check /></span><div><strong>{ringName}</strong><p>{t(`${finish.label} finish`, finish.label)} · {price} {currency}</p></div><span>{t("Selected", "已选")}</span></div>
-              <label className="config-option">
-                <input type="checkbox" checked={chargingCase} onChange={(event) => setChargingCase(event.target.checked)} />
+              <div className="config-case">
                 <img className="config-case-cutout" src="/photos/charging-case.webp" alt="" />
-                <span className="config-option-copy"><strong>{t("Mobile charging case", "便携充电盒")}</strong><small>{t("Request a case with your order", "随订单申请加购充电盒")}</small></span>
-                <span className="config-option-switch" aria-hidden="true" />
-              </label>
+                <span className="config-option-copy"><strong>{caseName}</strong></span>
+                <span className="config-case-badge"><Check />{included}</span>
+              </div>
               <label className="config-option">
                 <input type="checkbox" checked={warranty} onChange={(event) => setWarranty(event.target.checked)} />
                 <svg className="config-care-icon" viewBox="0 0 80 80" fill="none" aria-hidden="true">
@@ -209,7 +209,7 @@ export default function CheckoutPage() {
                 <span className="config-option-copy"><strong>{t("Extended care", "延保服务")}</strong><small>{t("Enquire about 5-year cover", "咨询 5 年保障计划")}</small></span>
                 <span className="config-option-switch" aria-hidden="true" />
               </label>
-              <p className="config-option-note">{t("You’ll only pay for the ring today. We’ll confirm availability and any extra costs separately.", "我们会随订单记录你的选配需求，另行确认是否可提供及相关费用。本次仅收取戒指费用。")}</p>
+              <p className="config-option-note">{t("Extended care is optional. We’ll confirm pricing separately if you’re interested.", "延保服务为可选项目。如需咨询，我们会另行确认费用。")}</p>
             </div>}
 
             {step === 2 && <div className="config-review">
@@ -223,13 +223,13 @@ export default function CheckoutPage() {
                   <button type="button" onClick={() => goToStep(0)}>{t("Edit finish", "更换颜色")}</button>
                 </div>
               </div>
-              {(chargingCase || warranty) ? <>
-                <dl className="config-review-extras">
-                  {chargingCase && <div><dt>{t("Charging case", "充电盒")}</dt><dd>{t("Requested", "申请加购")}</dd></div>}
-                  {warranty && <div><dt>{t("Extended care", "延保服务")}</dt><dd>{t("Enquiry requested", "申请咨询")}</dd></div>}
-                </dl>
-                <p className="config-option-note">{t("Extras are excluded from today’s total. We’ll confirm availability and costs separately.", "戒指价格不含选配项目。我们会另行确认是否可提供及相关费用。")}</p>
-              </> : <p className="config-option-note">{t("You’ll enter your contact and billing details at checkout.", "请在下一步填写联系方式和账单信息。")}</p>}
+              <dl className="config-review-extras">
+                <div><dt>{caseName}</dt><dd className="config-case-badge"><Check />{included}</dd></div>
+                {warranty && <div><dt>{t("Extended care", "延保服务")}</dt><dd>{t("Enquiry requested", "申请咨询")}</dd></div>}
+              </dl>
+              <p className="config-option-note">{warranty
+                ? t("Extended care is excluded from today’s total. We’ll confirm pricing separately.", "本次付款不含延保服务费用。我们会另行确认延保价格。")
+                : t("You’ll enter your contact and billing details at checkout.", "请在下一步填写联系方式和账单信息。")}</p>
             </div>}
           </div>
 
@@ -260,7 +260,7 @@ export default function CheckoutPage() {
             )}
             {checkoutError && <p className="config-payment-error" role="alert">{checkoutError}</p>}
             <div className="config-price" aria-live="polite" aria-atomic="true">
-              <div>{step === 2 ? t("Ring subtotal", "戒指小计") : ringName}<span>{finish.label}</span></div>
+              <div>{step === 2 ? t("Subtotal", "小计") : ringName}<span>{finish.label}</span></div>
               <strong key={currency}>{price} <small>{currency}</small></strong>
             </div>
             <div className="config-actions">
