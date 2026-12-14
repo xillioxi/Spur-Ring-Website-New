@@ -16,13 +16,14 @@ export type RingViewerProps = {
   color: readonly number[];
   finish: string;
   label: string;
+  poster: string;
   orbit: string;
   cameraRevision: number;
   rotating: boolean;
   onInteract: () => void;
 };
 
-export default function RingViewer({ color, finish, label, orbit, cameraRevision, rotating, onInteract }: RingViewerProps) {
+export default function RingViewer({ color, finish, label, poster, orbit, cameraRevision, rotating, onInteract }: RingViewerProps) {
   const ref = useRef<Viewer | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -58,6 +59,7 @@ export default function RingViewer({ color, finish, label, orbit, cameraRevision
   return createElement("model-viewer", {
     ref,
     src: "/models/spur-ring.glb?v=lcd",
+    poster,
     alt: t(`Interactive SPUR ring in ${label}`, `${label} SPUR 智能戒指 3D 交互预览`),
     a11y: locale === "zh" ? directions : undefined,
     "camera-controls": true,
@@ -68,7 +70,7 @@ export default function RingViewer({ color, finish, label, orbit, cameraRevision
     "auto-rotate": rotating ? "" : undefined,
     "auto-rotate-delay": 0,
     "rotation-per-second": "10deg",
-    "shadow-intensity": "1.4",
+    "shadow-intensity": "0.42",
     "shadow-softness": "1",
     "environment-image": "neutral",
     "interaction-prompt": "none",

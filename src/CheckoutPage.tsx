@@ -140,10 +140,10 @@ export default function CheckoutPage() {
           </div>
           <div className="config-stage-product">
             {view === "photo" ? (
-              <img key={finish.name} className="config-finish-photo" src={finish.image} alt={t(`${finish.label} SPUR ring finish photograph`, `${finish.label} SPUR 智能戒指实拍图`)} />
+              <img key={finish.name} className="config-finish-photo" src={finish.reviewImage} alt={t(`${finish.label} SPUR ring`, `${finish.label} SPUR 智能戒指`)} />
             ) : (
-              <Suspense fallback={null}>
-                <RingViewer color={finish.color} finish={finish.name} label={finish.label} orbit={orbit} cameraRevision={cameraRevision} rotating={rotating} onInteract={() => setRotating(false)} />
+              <Suspense fallback={<img className="config-finish-photo" src={finish.reviewImage} alt={finish.label} />}>
+                <RingViewer color={finish.color} finish={finish.name} label={finish.label} poster={finish.reviewImage} orbit={orbit} cameraRevision={cameraRevision} rotating={rotating} onInteract={() => setRotating(false)} />
               </Suspense>
             )}
           </div>
@@ -154,6 +154,11 @@ export default function CheckoutPage() {
               <button type="button" aria-pressed={view === "3d"} onClick={() => setView("3d")}>3D</button>
               <button type="button" aria-pressed={view === "photo"} onClick={() => setView("photo")}>{t("Photo", "实拍")}</button>
             </div>
+            {view === "photo" && (
+              <a className="config-studio-link" href={finish.image} target="_blank" rel="noopener noreferrer">
+                {t("Studio shot", "棚拍原图")} <span aria-hidden="true">↗</span>
+              </a>
+            )}
             {view === "3d" && <>
               <button type="button" onClick={resetView} aria-label={t("Reset product view", "重置戒指视角")} title={t("Reset view", "重置视角")}>↺</button>
               <button type="button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)} aria-label={rotating ? t("Pause ring rotation", "暂停旋转") : t("Rotate ring automatically", "自动旋转戒指")}>{rotating ? "Ⅱ" : "▷"}</button>
@@ -263,7 +268,15 @@ export default function CheckoutPage() {
                   : step === 2 && wechat ? `微信支付 ${price}` : steps[step].action}<span aria-hidden="true">↗</span>
               </button>
             </div>
-            <p className="config-secure"><span aria-hidden="true">⌑</span> {step === 2 ? t("Secure payment powered by Stripe", "由 Stripe 提供安全支付服务") : t("Your next great idea starts here.", "从这里，记下下一个好点子。")}</p>
+            <p className="config-secure">
+              {step === 2 ? <>
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                  <rect x="3" y="7" width="10" height="8" rx="2" />
+                  <path d="M5 7V4.5a3 3 0 0 1 6 0V7M8 10v2" />
+                </svg>
+                {t("Secure payment powered by Stripe", "由 Stripe 提供安全支付服务")}
+              </> : t("Your next great idea starts here.", "从这里，记下下一个好点子。")}
+            </p>
           </div>
         </section>
       </div>
