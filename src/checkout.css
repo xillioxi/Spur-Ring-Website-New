@@ -21,6 +21,10 @@ p, h1, h2, h3 { margin: 0; }
 .config-back > span { font-size: 20px; }
 .config-header-label { justify-self: end; color: #afb2ae; font-size: 10px; letter-spacing: .12em; }
 .config-header-label > span { margin: 0 16px; color: #727970; }
+.config-header-actions { justify-self: end; display: flex; align-items: center; gap: 20px; }
+.config-language { display: inline-flex; justify-content: center; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid #ffffff35; border-radius: 20px; font-size: 12px; color: #e0e6ce; white-space: nowrap; }
+.config-language:hover { border-color: #ccd6ba; }
+.checkout-status-card .config-language { margin-left: 16px; }
 .config-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; padding: 22px 28px 0 36px; height: calc(100svh - 136px); min-height: 540px; }
 .config-stage { position: relative; min-height: 0; }
 .config-stage-title { position: absolute; top: 34px; left: 8px; z-index: 1; pointer-events: none; }
@@ -128,6 +132,21 @@ p, h1, h2, h3 { margin: 0; }
 .config-delivery > span { color: #a9bb92; }
 .config-delivery p { color: #a5b297; font-size: 10px; line-height: 1.7; }
 .config-payment-error { color: #ffbeb2; font-size: 12px; line-height: 1.5; margin-bottom: 20px; }
+.config-payment { border: 0; padding: 0; min-width: 0; margin: 0 0 18px; }
+.config-payment legend { color: #c3cbb8; font-size: 12px; padding: 0 0 10px; }
+.config-payment > div { display: grid; grid-template-columns: 1.65fr .9fr 1.2fr; gap: 6px; }
+.config-payment label { position: relative; cursor: pointer; }
+.config-payment input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.config-payment span {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  height: 100%; min-height: 44px; padding: 6px; text-wrap: balance;
+  border: 1px solid #ffffff32; border-radius: 3px;
+  color: #c3cbb8; font-size: 12px; line-height: 1.35;
+}
+.config-payment label:hover span { border-color: #919c84; }
+.config-payment input:checked + span { color: #e0e9ce; background: #273122; border-color: #c6d5aa; box-shadow: inset 0 -2px #c6d5aa; }
+.config-payment input:focus-visible + span { outline: 2px solid #dbdfc1; outline-offset: 2px; }
+.config-payment:disabled { opacity: .6; }
 .configurator .config-bottom { min-height: 48px; width: auto; margin: 0 28px 0 44px; padding: 0; display: flex; align-items: center; justify-content: space-between; color: #74806b; font-size: 8px; letter-spacing: .09em; }
 .configurator .config-bottom nav { display: flex; gap: 20px; font-size: 9px; letter-spacing: 0; }
 .config-loading { min-height: 100svh; background: #202322; display: grid; place-content: center; gap: 28px; text-align: center; color: #c4cdb7; }
@@ -206,4 +225,50 @@ p, h1, h2, h3 { margin: 0; }
 
 .configurator[data-finish="Rose Gold"] .config-finish-photo {
   filter: grayscale(1) sepia(.42) saturate(.88) brightness(1.12);
+}
+
+:lang(zh):is(.configurator, .checkout-status-page), .config-language:lang(zh) {
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+:lang(zh) .config-stage-title h1 { font-size: clamp(38px, 4.1vw, 64px); letter-spacing: .02em; line-height: 1.18; }
+:lang(zh) .config-stage-title em { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; font-style: normal; }
+:lang(zh) .config-panel h2, :lang(zh) .checkout-status-card h1 { letter-spacing: 0; line-height: 1.3; }
+:lang(zh) :is(.config-panel-intro, .config-steps button, .config-payment span, .config-review dl div, .finish-label) { font-size: 13px; }
+:lang(zh) :is(.config-option-note, .config-kicker, .config-selection-heading, .config-specs dl div, .config-delivery p, .config-bottom nav, .config-secure, .config-price div > span, .config-stage-title > span) { font-size: 11px; }
+:lang(zh) .config-continue { font-size: 14px !important; }
+/* Keep the headline above the viewer on compact and portrait screens. */
+@media (max-width: 1200px), (max-aspect-ratio: 3/2) {
+  .config-stage-title { top: 18px; }
+  .config-stage-title br { display: none; }
+  .config-stage-title h1 { font-size: clamp(36px, 6vw, 52px); margin-top: 8px; }
+  .config-stage-title h1:lang(zh) { font-size: clamp(28px, 5.2vw, 40px); }
+  .config-stage-title em:lang(en) { margin-left: .16em; }
+  .config-stage-product { top: 98px; }
+}
+@media (max-width: 760px) {
+  .config-header-label { display: none; }
+  .config-language { padding-inline: 10px; }
+  .config-panel { min-height: 0; }
+  .config-steps button { min-height: 44px; }
+  .config-panel-content { flex: 1 0 auto; }
+}
+@media (min-width: 761px) and (max-height: 920px) {
+  .config-review, .config-review dl { margin-top: 12px; }
+  .config-review-product img { width: 78px; height: 84px; }
+  .config-review-product h3 { margin-top: 4px; font-size: 18px; }
+  .config-review-product button { padding-top: 5px; }
+  .config-review dl div { padding-block: 9px; }
+}
+@media (max-width: 400px), (min-width: 761px) and (max-width: 825px) {
+  .config-view-toolbar { gap: 3px; }
+  .config-view-toolbar button, .config-view-toolbar .config-detail-toggle { padding-inline: 6px; min-width: 28px; white-space: nowrap; }
+  .config-detail-toggle span { margin-left: 2px; }
+  .config-view-switch { margin-right: 0; }
+  .config-review-product { gap: 12px; }
+  .config-review-product h3 { font-size: 18px; }
+  .config-panel h2:lang(zh) { font-size: 28px; }
+  .config-payment:lang(zh) > div { grid-template-columns: 1.85fr .93fr 1.16fr; }
+  .config-payment:lang(zh) span { font-size: 12px; padding-inline: 4px; }
+  .config-back { font-size: 0; gap: 0; width: 44px; height: 44px; }
+  .checkout-status-card .config-language { margin: 16px 0 0; display: flex; width: fit-content; }
 }

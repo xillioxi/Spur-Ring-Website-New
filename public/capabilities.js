@@ -1,7 +1,7 @@
 (() => {
 const root = document.querySelector('#capabilities')?.shadowRoot;
 if (!root) return;
-const heights=[15,28,45,21,32,19,34,25,40,22,48,30,20,36,25,15,29,39,24,46,34,19,28,12,24,16];root.querySelector('#wave').innerHTML=heights.map(h=>`<i style="--h:${h}px"></i>`).join('');const apps=[['Codex','openai'],['Claude Code','claudecode'],['Cursor','cursor'],['ChatGPT','openai'],['Claude','claude'],['WorkBuddy',''],['Kimi','kimi'],['Doubao',''],['Gemini','googlegemini']];root.querySelector('#apps').innerHTML=apps.map(([n,s])=>`<div class="app">${s?`<img alt="" src="https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/${s}.svg" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>${n[0]}</b>`:`<b>${n[0]}</b>`}<span>${n}</span></div>`).join('');
+const heights=[15,28,45,21,32,19,34,25,40,22,48,30,20,36,25,15,29,39,24,46,34,19,28,12,24,16];root.querySelector('#wave').innerHTML=heights.map(h=>`<i style="--h:${h}px"></i>`).join('');const apps=[['Codex','openai'],['Claude Code','claudecode'],['Cursor','cursor'],['ChatGPT','openai'],['Claude','claude'],['WorkBuddy',''],['Kimi','kimi'],[document.documentElement.lang === 'zh-CN' ? '豆包' : 'Doubao',''],['Gemini','googlegemini']];root.querySelector('#apps').innerHTML=apps.map(([n,s])=>`<div class="app">${s?`<img alt="" src="https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/${s}.svg" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>${n[0]}</b>`:`<b>${n[0]}</b>`}<span>${n}</span></div>`).join('');
 })();
 
 (() => {
