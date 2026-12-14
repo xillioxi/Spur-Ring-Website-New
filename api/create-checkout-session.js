@@ -61,6 +61,8 @@ export default async function checkout(request, response) {
   };
   // Keep Stripe's dynamic payment methods unless the customer chose a specific wallet.
   const methods = {};
+  // Only an explicit WeChat Pay selection on the Chinese storefront uses the fixed CNY price.
+  const currency = chinese && paymentMethod === "wechat_pay" ? "cny" : "usd";
   if (paymentMethod !== "auto") methods.payment_method_types = [paymentMethod];
   if (paymentMethod !== "alipay") methods.payment_method_options = { wechat_pay: { client: "web" } };
   const summary = chinese
@@ -78,8 +80,8 @@ export default async function checkout(request, response) {
         quantity: 1,
         price_data: {
           product: catalogPrice.product,
-          currency: "usd",
-          unit_amount: ringPrice.usd * 100,
+          currency,
+          unit_amount: ringPrice[currency] * 100,
         },
       }],
       success_url: `${page}?session_id={CHECKOUT_SESSION_ID}`,

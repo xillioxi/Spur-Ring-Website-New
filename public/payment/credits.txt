@@ -1,0 +1,26 @@
+Payment marks for the Spur checkout
+
+Visa, Mastercard and American Express
+Source: https://github.com/payrexx/payment-logos/tree/main/assets/card-icons
+Files: card_visa.svg, card_mastercard.svg, card_american-express.svg
+License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Cropped white margins and simplified SVG metadata.
+
+Alipay
+Source: https://github.com/simple-icons/simple-icons/blob/develop/icons/alipay.svg
+License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Applied the brand color.
+
+WeChat Pay
+Source: https://github.com/Remix-Design/RemixIcon/blob/master/icons/Logos/wechat-pay-fill.svg
+Copyright (c) 2017-2026 Remix Design, https://remixicon.com
+License: Remix Icon License v1.0 https://github.com/Remix-Design/RemixIcon/blob/master/License
+Cropped margins and applied the brand color.
+
+Stripe
+Source: https://github.com/FortAwesome/Font-Awesome/blob/7.x/svgs/brands/stripe.svg
+Font Awesome Free 7.3.1 by @fontawesome, copyright 2026 Fonticons, Inc.
+License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Cropped margins and applied the brand color.
+
+Each trademark belongs to its respective owner.
