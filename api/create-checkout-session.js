@@ -9,9 +9,12 @@ function reply(response, status, payload) {
 }
 
 export default async function checkout(request, response) {
+  // The header covers requests that fail before we can read the chosen locale.
+  let chinese = /^zh\b/i.test(request.headers?.["accept-language"] || "");
+  const fail = (status, en, zh) => reply(response, status, { error: chinese ? zh : en });
   if (request.method !== "POST") {
     response.setHeader("Allow", "POST");
-    return reply(response, 405, { error: "Use POST to start checkout." });
+    return fail(405, "Use POST to start checkout.", "请使用 POST 请求发起结账。");
   }
 
   let body = request.body;
@@ -21,37 +24,56 @@ export default async function checkout(request, response) {
       let bytes = 0;
       for await (const chunk of request) {
         bytes += chunk.length;
-        if (bytes > 8192) return reply(response, 413, { error: "Request is too large." });
+        if (bytes > 8192) return fail(413, "Request is too large.", "提交的数据过大。");
         chunks.push(chunk);
       }
       body = Buffer.concat(chunks).toString("utf8");
     }
     if (typeof body === "string") body = JSON.parse(body);
   } catch {
-    return reply(response, 400, { error: "Invalid checkout request." });
+    return fail(400, "Invalid checkout request.", "结账请求无效，请刷新页面后重试。");
+  }
+  const { locale = "en", paymentMethod = "auto" } = body ?? {};
+  if (!["en", "zh"].includes(locale)) {
+    return fail(400, "Unsupported checkout language.", "暂不支持所选的结账语言。");
+  }
+  chinese = locale === "zh";
+  if (!["auto", "alipay", "wechat_pay"].includes(paymentMethod)) {
+    return fail(400, "Choose a payment method.", "请选择支付方式。");
   }
   if (!["Rose Gold", "Silver"].includes(body?.color)) {
-    return reply(response, 400, { error: "Choose Rose Gold or Silver." });
+    return fail(400, "Choose Rose Gold or Silver.", "请选择玫瑰金或银色。");
   }
   if (!process.env.STRIPE_SECRET_KEY) {
-    return reply(response, 503, { error: "Payment is currently unavailable." });
+    return fail(503, "Payment is currently unavailable.", "支付服务暂不可用，请稍后再试。");
   }
 
   const origin = process.env.SITE_URL || (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`) || "http://127.0.0.1:5173";
-  const page = new URL("/preorder/", origin);
+  const page = new URL(chinese ? "/zh/preorder/" : "/preorder/", origin);
   const selection = new URLSearchParams({ finish: body.color });
   if (body.chargingCase === true) selection.set("case", "1");
   if (body.warranty === true) selection.set("care", "1");
+  if (paymentMethod !== "auto") selection.set("paymentMethod", paymentMethod);
   const metadata = {
     color: body.color,
     charging_case: body.chargingCase === true ? "Selected" : "Not selected",
     warranty: body.warranty === true ? "Selected" : "Not selected",
   };
+  // Keep Stripe's dynamic payment methods unless the customer chose a specific wallet.
+  const methods = {};
+  if (paymentMethod !== "auto") methods.payment_method_types = [paymentMethod];
+  if (paymentMethod !== "alipay") methods.payment_method_options = { wechat_pay: { client: "web" } };
+  const summary = chinese
+    ? `SPUR 智能戒指 · ${body.color === "Rose Gold" ? "玫瑰金" : "银色"}`
+    : `SPUR Ring · ${body.color}`;
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const catalogPrice = await stripe.prices.retrieve(catalogPriceId);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      locale,
+      ...methods,
+      custom_text: { submit: { message: summary } },
       line_items: [{
         quantity: 1,
         price_data: {
@@ -71,6 +93,11 @@ export default async function checkout(request, response) {
     });
     return reply(response, 200, { url: session.url });
   } catch {
-    return reply(response, 502, { error: "Unable to start checkout. Please try again." });
+    if (paymentMethod !== "auto") {
+      return fail(502,
+        "We couldn’t open this wallet. Try again or select “Card or other methods”.",
+        "暂时无法使用该支付方式，请重试或选择“银行卡或其他方式”。");
+    }
+    return fail(502, "Unable to start checkout. Please try again.", "暂时无法结账，请稍后重试。");
   }
 }
