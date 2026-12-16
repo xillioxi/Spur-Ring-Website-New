@@ -16,7 +16,7 @@ for (const [base, other, lang, title, preorder, privacy, terms] of [
         const rel = name.startsWith("apple") ? "apple-touch-icon" : "icon";
         assert.ok(head.split("<link ").some(link => {
           const tag = link.split(">")[0];
-          return tag.includes('rel="' + rel + '"') && tag.includes('href="/' + name + '"');
+          return tag.includes('rel="' + rel + '"') && tag.includes('href="/' + name + '?v=2"');
         }), base + route + " is missing " + name);
         assert.ok(readFileSync(new URL("../dist/" + name, import.meta.url)).length);
       }
@@ -25,6 +25,7 @@ for (const [base, other, lang, title, preorder, privacy, terms] of [
 
   test(lang + " storefront and checkout entry points", () => {
     const home = read(base);
+    if (lang === "en") assert.ok(home.includes("<title>Spur: Intent to Action</title>"));
     assert.ok(home.includes('<html lang="' + lang + '">') && home.includes(title));
     assert.doesNotMatch(home, /\{\{\w+\}\}/);
     assert.ok(home.includes('class="language" href="' + other + '"'));
