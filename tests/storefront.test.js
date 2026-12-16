@@ -16,7 +16,7 @@ for (const [base, other, lang, title, preorder, privacy, terms] of [
         const rel = name.startsWith("apple") ? "apple-touch-icon" : "icon";
         assert.ok(head.split("<link ").some(link => {
           const tag = link.split(">")[0];
-          return tag.includes('rel="' + rel + '"') && tag.includes('href="/' + name + '?v=2"');
+          return tag.includes('rel="' + rel + '"') && tag.includes('href="/' + name + '?v=3"');
         }), base + route + " is missing " + name);
         assert.ok(readFileSync(new URL("../dist/" + name, import.meta.url)).length);
       }
