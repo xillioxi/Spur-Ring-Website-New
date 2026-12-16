@@ -9,6 +9,21 @@ for (const [base, other, lang, title, preorder, privacy, terms] of [
   ["/", "/zh/", "en", "Turn your instant", "Pre-order your SPUR Ring", "Privacy Policy", "Terms of Service"],
   ["/zh/", "/", "zh-CN", "念头一闪", "预订 SPUR 智能戒指", "隐私政策", "服务条款"],
 ]) {
+  test(lang + " storefront uses the Spur Ring browser icon", () => {
+    if (lang === "en") assert.match(read(base), /<title>Spur: Intent to Action<\/title>/);
+    for (const route of ["", "preorder/", "privacy/", "terms/"]) {
+      const head = read(base + route).split("</head>")[0];
+      for (const name of ["spur-ring.svg", "spur-ring-96.png", "favicon.ico", "apple-touch-icon.png"]) {
+        const rel = name.startsWith("apple") ? "apple-touch-icon" : "icon";
+        assert.ok(head.split("<link ").some(link => {
+          const tag = link.split(">")[0];
+          return tag.includes('rel="' + rel + '"') && tag.includes('href="/' + name + '"');
+        }), base + route + " is missing " + name);
+        assert.ok(readFileSync(new URL("../dist/" + name, import.meta.url)).length);
+      }
+    }
+  });
+
   test(lang + " storefront and checkout entry points", () => {
     const home = read(base);
     assert.ok(home.includes('<html lang="' + lang + '">') && home.includes(title));

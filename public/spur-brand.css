@@ -1,0 +1,18 @@
+.logo, .config-header .config-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .14em;
+  flex-shrink: 0;
+  color: #0059f4;
+  text-decoration: none;
+}
+.logo::before, .config-brand::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background: url("/spur-ring.svg") center / contain no-repeat;
+}
+@media (max-width: 370px) {
+  nav .logo, header .logo, .config-header .config-brand { font-size: 25px; }
+  header:has(> .logo) { gap: 10px; }
+}
