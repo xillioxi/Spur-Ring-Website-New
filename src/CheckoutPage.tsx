@@ -288,10 +288,6 @@ export default function CheckoutPage() {
           </div>
         </section>
       </div>
-      <footer className="config-bottom">
-        <span>{t("ENGINEERED FOR EVERYDAY INSPIRATION.", "为日常灵感而生。")}</span>
-        <nav aria-label={t("Legal", "法律信息")}><a href={home + "privacy/"}>{t("Privacy", "隐私政策")}</a><a href={home + "terms/"}>{t("Terms", "服务条款")}</a></nav>
-      </footer>
     </main>
   );
 }
